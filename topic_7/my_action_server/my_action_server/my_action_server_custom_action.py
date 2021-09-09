@@ -49,9 +49,9 @@ def main(args=None):
     rclpy.init(args=args)
 
     my_action_server = MyActionServer()
-
+    my_action_server.get_logger().info('STARTING CUSTAMO ACTION SERVER...')
     rclpy.spin(my_action_server)
-
+    my_action_server.get_logger().info('ENDING CUSTAMO ACTION SERVER...')
 
 if __name__ == '__main__':
     main()
