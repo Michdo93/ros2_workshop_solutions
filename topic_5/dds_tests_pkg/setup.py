@@ -24,7 +24,11 @@ setup(
     entry_points={
         'console_scripts': [
             'publisher_dds_exe = dds_tests_pkg.publisher_dds:main',
-            'susbcriber_dds_exe = dds_tests_pkg.susbcriber_dds:main'
+            'subscriber_dds_exe = dds_tests_pkg.subscriber_dds:main',
+            'publisher_dds_custom_qos_exe = dds_tests_pkg.publisher_dds_custom_qos:main',
+            'subscriber_dds_custom_minimal_qos_exe = dds_tests_pkg.subscriber_dds_custom_minimal_qos:main',
+            'subscriber_scan_qos_exe = dds_tests_pkg.subscriber_scan_qos:main'
+            
         ],
     },
 )

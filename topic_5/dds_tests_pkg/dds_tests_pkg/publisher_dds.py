@@ -15,7 +15,8 @@ class PublisherDDS(Node):
         super().__init__('publisher_dds_obj')
         # create the publisher object
         # in this case the publisher will publish on /cmd_vel topic with a queue size of 1 message.
-        self.publisher_ = self.create_publisher(String, '/dds_test', 1)
+        self.publisher_ = self.create_publisher(String, '/dds_test', 100)
+
         # This is the Unique id for each of teh messages that will be sent
         self.msgs_id = 0
         #self.current_time = self.get_clock().now()

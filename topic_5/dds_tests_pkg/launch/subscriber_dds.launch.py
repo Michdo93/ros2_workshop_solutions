@@ -5,7 +5,7 @@ def generate_launch_description():
     return LaunchDescription([
         Node(
             package='dds_tests_pkg',
-            executable='susbcriber_dds_exe',
+            executable='subscriber_dds_exe',
             output='screen',
             emulate_tty=True),
     ])

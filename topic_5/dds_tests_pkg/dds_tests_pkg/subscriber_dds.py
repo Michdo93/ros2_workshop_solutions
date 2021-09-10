@@ -26,7 +26,7 @@ class SubscriberDDS(Node):
             String,
             '/dds_test',
             self.listener_callback,
-            QoSProfile(depth=10, reliability=ReliabilityPolicy.BEST_EFFORT)) #is the most used to read LaserScan data and some sensor data too.
+            QoSProfile(depth=10, reliability=ReliabilityPolicy.BEST_EFFORT))
         # prevent unused variable warning
         self.subscriber
 
