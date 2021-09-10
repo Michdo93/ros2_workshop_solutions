@@ -6,5 +6,6 @@ def generate_launch_description():
         Node(
             package='dds_tests_pkg',
             executable='publisher_dds_exe',
-            output='screen'),
+            output='screen',
+            emulate_tty=True),
     ])
