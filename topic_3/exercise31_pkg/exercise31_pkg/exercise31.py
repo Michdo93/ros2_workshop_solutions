@@ -10,8 +10,9 @@ from rclpy.qos import ReliabilityPolicy, QoSProfile
 
 class ControlClass(Node):
 
-    def __init__(self):
+    def __init__(self, seconds_sleeping=10):
         super().__init__('sub_node')
+        self._seconds_sleeping = seconds_sleeping
         self.vel_pub = self.create_publisher(Twist, 'cmd_vel', 10)
         self.cmd = Twist()
         self.odom_sub = self.create_subscription(Odometry, 'odom', self.odom_callback, 10)
@@ -24,11 +25,13 @@ class ControlClass(Node):
         self.yaw = 0.0
 
     def odom_callback(self, msg):
+        self.get_logger().info("Odom CallBack")
         orientation_q = msg.pose.pose.orientation
         orientation_list = [orientation_q.x, orientation_q.y, orientation_q.z, orientation_q.w]
         (self.roll, self.pitch, self.yaw) = self.euler_from_quaternion (orientation_list)
 
     def scan_callback(self, msg):
+        self.get_logger().info("Scan CallBack")
         self.laser_msg = msg
 
     def get_front_laser(self):
@@ -75,16 +78,24 @@ class ControlClass(Node):
         self.cmd.angular.z = -0.2
         self.cmd.linear.x = 0.0
         self.vel_pub.publish(self.cmd)
-        time.sleep(9)
+        
+        self.get_logger().info("Rotating for "+str(self._seconds_sleeping)+" seconds")
+        for i in range(self._seconds_sleeping):
+            self.get_logger().info("SLEEPING=="+str(i)+" seconds")
+            time.sleep(1)
+        
         self.stop_robot()
 
+
     def timer_callback(self):
-        
+        self.get_logger().info("Timer CallBack")
         try:
-            print (self.laser_msg.ranges[360])
+            self.get_logger().warning(">>>>>>>>>>>>>>RANGES Value="+str(self.laser_msg.ranges[360]))
             if not self.laser_msg.ranges[360] < 0.5:
+                self.get_logger().info("MOVE STRAIGHT")
                 self.move_straight()
             else:
+                self.get_logger().info("STOP ROTATE")
                 self.stop_robot()
                 self.rotate()
         except:

@@ -14,6 +14,8 @@ class SubscriberClass(Node):
 
     def __init__(self):
         super().__init__('sub_node')
+        rclpy.logging.set_logger_level('sub_node', rclpy.logging.LoggingSeverity.DEBUG)
+        
         self.group = ReentrantCallbackGroup()
         self.odom_sub = self.create_subscription(Odometry, 'odom', self.odom_callback, 10, callback_group=self.group)
         self.scan_sub = self.create_subscription(LaserScan, 'scan', self.scan_callback, QoSProfile(depth=10, reliability=ReliabilityPolicy.BEST_EFFORT), callback_group=self.group)
@@ -26,11 +28,13 @@ class SubscriberClass(Node):
         self.publisher = PublisherClass()
 
     def odom_callback(self, msg):
+        self.get_logger().debug("Odom CallBack")
         orientation_q = msg.pose.pose.orientation
         orientation_list = [orientation_q.x, orientation_q.y, orientation_q.z, orientation_q.w]
         (self.roll, self.pitch, self.yaw) = self.euler_from_quaternion (orientation_list)
 
     def scan_callback(self, msg):
+        self.get_logger().debug("Scan CallBack")
         self.laser_msg = msg
 
     def get_front_laser(self):
@@ -64,12 +68,12 @@ class SubscriberClass(Node):
         return roll, pitch, yaw
 
     def timer_callback(self):
-        
+        self.get_logger().info("Timer CallBack")
         try:
-            print (self.laser_msg.ranges[360])
-            if not self.laser_msg.ranges[360] < 0.8:
+            self.get_logger().warning(">>>>>>>>>>>>>>RANGES Value="+str(self.laser_msg.ranges[360]))
+            if not self.laser_msg.ranges[360] < 0.8:                
                 self.publisher.move_straight()
-            else:
+            else:                
                 self.publisher.stop_robot()
                 self.publisher.rotate()
         except:
@@ -77,26 +81,37 @@ class SubscriberClass(Node):
 
 class PublisherClass(Node):
 
-    def __init__(self):
+    def __init__(self, seconds_sleeping=10):
         super().__init__('pub_node')
+        self._seconds_sleeping = seconds_sleeping
+        rclpy.logging.set_logger_level('pub_node', rclpy.logging.LoggingSeverity.DEBUG)
         self.vel_pub = self.create_publisher(Twist, 'cmd_vel', 10)
         self.cmd = Twist()
     
     def stop_robot(self):
+        self.get_logger().info("Ex2 MOVE STOP")
         self.cmd.linear.x = 0.0
         self.cmd.angular.z = 0.0
         self.vel_pub.publish(self.cmd)
 
     def move_straight(self):
+        self.get_logger().info("Ex2 MOVE STRAIGHT")
         self.cmd.linear.x = 0.15
         self.cmd.angular.z = 0.0
         self.vel_pub.publish(self.cmd)
     
     def rotate(self):
+        self.get_logger().info("Ex2 MOVE ROTATE")
         self.cmd.angular.z = -0.2
         self.cmd.linear.x = 0.0
-        self.vel_pub.publish(self.cmd)
-        time.sleep(9)
+        self.get_logger().info("PUBLISH COMMAND...")
+        self.vel_pub.publish(self.cmd)        
+        self.get_logger().info("PUBLISH COMMAND...FINISHED")
+        self.get_logger().info("Ex2 Rotating for "+str(self._seconds_sleeping)+" seconds")
+        for i in range(self._seconds_sleeping):
+            self.get_logger().info("Ex2 SLEEPING=="+str(i)+" seconds")
+            time.sleep(1)
+        
         self.stop_robot()
     
 

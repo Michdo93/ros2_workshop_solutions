@@ -6,5 +6,6 @@ def generate_launch_description():
         Node(
             package='exercise41_pkg',
             executable='logger_example',
-            output='screen'),
+            output='screen',
+            emulate_tty=True),
     ])

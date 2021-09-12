@@ -26,7 +26,6 @@ setup(
             'exercise31 = exercise31_pkg.exercise31:main',
             'exercise32 = exercise31_pkg.exercise32:main',
             'exercise33 = exercise31_pkg.exercise33:main',
-            'exercise34 = exercise31_pkg.exercise34:main'
         ],
     },
 )
