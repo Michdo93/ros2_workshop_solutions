@@ -15,6 +15,7 @@ from rclpy.qos import QoSProfile
 from rclpy.qos import QoSDurabilityPolicy
 from rclpy.qos import QoSLivelinessPolicy
 from rclpy.qos import QoSReliabilityPolicy
+from rclpy.qos import QoSHistoryPolicy
 
 from sensor_msgs.msg import LaserScan
 
@@ -52,6 +53,17 @@ class SubscriberDDS(Node):
 def get_parser():
     parser = argparse.ArgumentParser()
     parser.add_argument(
+        '-history',
+        type=str,
+        choices=['keep_last','keep_all'],
+        default='keep_last',
+        help='Select Policy for history, use ros2 run dds_tests_pkg subscriber_scan_qos -reliability keep_last|keep_all')
+    parser.add_argument(
+        '-depth',
+        type=int,
+        default=1,
+        help='Select Policy for depth, use ros2 run dds_tests_pkg subscriber_scan_qos -depth 42')
+    parser.add_argument(
         '-reliability',
         type=str,
         choices=['best_effort','reliable'],
@@ -64,14 +76,19 @@ def get_parser():
         default='volatile',
         help='Select Policy for durability, use ros2 run dds_tests_pkg subscriber_scan_qos -reliability volatile|transient_local')
     parser.add_argument(
+        '-lifespan',
+        type=int,
+        default=0,
+        help='Select Policy for lifespan, use ros2 run dds_tests_pkg subscriber_scan_qos -lifespan 2')
+    parser.add_argument(
         '-deadline',
         type=int,
-        default=2,
+        default=0,
         help='Select Policy for reliability, use ros2 run dds_tests_pkg subscriber_scan_qos -deadline 2')
     parser.add_argument(
         '-liveliness_lease_duration',
         type=int,
-        default=2,
+        default=0,
         help='Select Policy for reliability, use ros2 run dds_tests_pkg subscriber_scan_qos -liveliness_lease_duration 2')
     parser.add_argument(
         '-liveliness',
@@ -89,16 +106,39 @@ def main(args=None):
     parsed_args = parser.parse_args()
 
     # Configuration variables
+    history = parsed_args.history
     reliability = parsed_args.reliability
     durability = parsed_args.durability
+    lifespan = parsed_args.lifespan
     deadline = parsed_args.deadline
     liveliness = parsed_args.liveliness
     liveliness_lease_duration = parsed_args.liveliness_lease_duration
+    depth = parsed_args.depth
 
-    print(reliability)
+    print("######## - INPUT ARGS -#########")
+    print("history="+str(history))
+    print("reliability="+str(reliability))
+    print("durability="+str(durability))
+    print("lifespan="+str(lifespan))
+    print("deadline="+str(deadline))
+    print("liveliness="+str(liveliness))
+    print("liveliness_lease_duration="+str(liveliness_lease_duration))
+    print("depth="+str(depth))
+    print("################################")
 
     # Custom QoS
-    qos_profile_subscriber = QoSProfile(depth=10)
+    # We have to init wth depth and history
+    # Otherwise Error: rclpy.qos.InvalidQoSProfileException: ('Invalid QoSProfile', 'History and/or depth settings are required.')
+    # We set history to keep last, and then deoth will set how many will be stored
+    # Options: QoSHistoryPolicy.KEEP_LAST, or QoSHistoryPolicy.KEEP_ALL
+    history_qos_value = None
+    if history=="keep_all":
+        history_qos_value = QoSHistoryPolicy.KEEP_ALL
+    else:
+        history_qos_value = QoSHistoryPolicy.KEEP_LAST
+
+    qos_profile_subscriber = QoSProfile(history=history_qos_value, depth=depth)
+    
 
     # Options  QoSDurabilityPolicy.VOLATILE, QoSDurabilityPolicy.TRANSIENT_LOCAL,
     if durability=="transient_local":
@@ -121,6 +161,8 @@ def main(args=None):
         qos_profile_subscriber.reliability = QoSReliabilityPolicy.RELIABLE
     else:
         qos_profile_subscriber.reliability = QoSReliabilityPolicy.BEST_EFFORT
+
+    
 
     # initialize the ROS communication
     rclpy.init(args=args)
