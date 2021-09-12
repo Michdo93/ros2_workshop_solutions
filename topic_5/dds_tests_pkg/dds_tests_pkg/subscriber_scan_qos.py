@@ -57,7 +57,7 @@ def get_parser():
         type=str,
         choices=['keep_last','keep_all'],
         default='keep_last',
-        help='Select Policy for history, use ros2 run dds_tests_pkg subscriber_scan_qos -reliability keep_last|keep_all')
+        help='Select Policy for history, use ros2 run dds_tests_pkg subscriber_scan_qos -history keep_last|keep_all')
     parser.add_argument(
         '-depth',
         type=int,
@@ -74,20 +74,20 @@ def get_parser():
         type=str,
         choices=['volatile','transient_local'],
         default='volatile',
-        help='Select Policy for durability, use ros2 run dds_tests_pkg subscriber_scan_qos -reliability volatile|transient_local')
+        help='Select Policy for durability, use ros2 run dds_tests_pkg subscriber_scan_qos -durability volatile|transient_local')
     parser.add_argument(
         '-lifespan',
-        type=int,
+        type=float,
         default=0,
         help='Select Policy for lifespan, use ros2 run dds_tests_pkg subscriber_scan_qos -lifespan 2')
     parser.add_argument(
         '-deadline',
-        type=int,
+        type=float,
         default=0,
         help='Select Policy for reliability, use ros2 run dds_tests_pkg subscriber_scan_qos -deadline 2')
     parser.add_argument(
         '-liveliness_lease_duration',
-        type=int,
+        type=float,
         default=0,
         help='Select Policy for reliability, use ros2 run dds_tests_pkg subscriber_scan_qos -liveliness_lease_duration 2')
     parser.add_argument(
@@ -145,6 +145,10 @@ def main(args=None):
         qos_profile_subscriber.durability = QoSDurabilityPolicy.TRANSIENT_LOCAL
     else:
         qos_profile_subscriber.durability = QoSDurabilityPolicy.VOLATILE
+
+    # TODO: Lifespann is not considered in subscribers, only in publishers
+    # https://github.com/ros2/rclpy/pull/523/commits/67fd59136e6b2a73849ab59af268a374fb46795b
+    qos_profile_subscriber.lifespan = Duration(seconds=lifespan)
 
     qos_profile_subscriber.deadline = Duration(seconds=deadline)
 
