@@ -55,7 +55,7 @@ def main(args=None):
             else:
                 # Display the message on the console
                 client.get_logger().info(
-                    'the robot is moving' ) 
+                    'the robot is has stopped' ) 
             break
 
     client.destroy_node()

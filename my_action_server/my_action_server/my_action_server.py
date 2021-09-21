@@ -25,7 +25,7 @@ class MyActionServer(Node):
 
         for i in range(1, goal_handle.request.secs):
             
-            self.get_logger().info('Feedback: '.format(feedback_msg.feedback))
+            self.get_logger().info('Feedback: '+str(feedback_msg.feedback))
 
             goal_handle.publish_feedback(feedback_msg)
             self.cmd.linear.x = 0.3
