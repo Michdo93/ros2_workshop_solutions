@@ -25,9 +25,6 @@ setup(
             'multithreading_movement_server = multithreading_ros2_examples.multithreading_movement_server:main',
             'multithreading_movement_server_parallel = multithreading_ros2_examples.multithreading_movement_server_parallel:main',            
             'multithreading_movement_server_and_calculation_server = multithreading_ros2_examples.multithreading_movement_server_and_calculation_server:main',
-            'simple_laser_processor = multithreading_ros2_examples.simple_laser_processor:main',
-            'simple_marker_publisher = multithreading_ros2_examples.simple_marker_publisher:main'
-            
         ],
     },
 )
