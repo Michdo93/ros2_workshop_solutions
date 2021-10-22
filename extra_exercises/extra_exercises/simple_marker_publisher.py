@@ -23,7 +23,7 @@ class CircleMarkerPublisher(Node):
         # Here we have the class constructor
         # call super() in the constructor in order to initialize the Node object
         # the parameter we pass is the node name
-        super().__init__('simple_publisher')
+        super().__init__('cicle_marker_publisher_node')
 
 
         self.subscriber= self.create_subscription(

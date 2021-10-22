@@ -12,8 +12,8 @@ from rclpy.qos import QoSLivelinessPolicy
 from rclpy.qos import QoSReliabilityPolicy
 from rclpy.duration import Duration
 
-from multithreading_ros2_examples.laser_data_processing import LaserDataProcess
-from multithreading_ros2_examples.simple_marker_publisher import CircleMarkerPublisher
+from extra_exercises.laser_data_processing import LaserDataProcess
+from extra_exercises.simple_marker_publisher import CircleMarkerPublisher
 
 import random
 

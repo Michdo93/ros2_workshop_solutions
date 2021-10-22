@@ -27,7 +27,7 @@ class GetCirclesAndGo(Node):
         # checks once per second if a service matching the type and name of the client is available.
         while not self.client.wait_for_service(timeout_sec=1.0):
             # if it is not available, a message is displayed
-            self.get_logger().info('service not available, waiting again...')
+            self.get_logger().info('service /go_to_position not available, waiting again...')
 
         # Service server
         self.srv = self.create_service(Empty, 
@@ -52,8 +52,11 @@ class GetCirclesAndGo(Node):
 
     def cicles_callback(self, msg):
         self.get_logger().warning("Circles Topic="+str(msg))
+        # WARNING!!! The Frame of the laser has the Y axis inverted repect to the move_robot frame used.
+        # This means that Y values will be inverted. To move the robot to the correct Y location you would need to:
+        # Do a TF transform or in this case because its easy enough, we just have to change the sign of the Y values
         self.req.go_point.x = msg.x
-        self.req.go_point.y = msg.y
+        self.req.go_point.y = -1.0*msg.y
         self.req.go_point.z = msg.z
         self.get_logger().warning("Request will be="+str(self.req))
 
