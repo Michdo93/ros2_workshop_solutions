@@ -111,6 +111,13 @@ class MoveRobotToPoint(Node):
         if not self.reached_goal:
             twist_msg = Twist()
 
+            # Zero angle special case
+            if self.turn_angle == 0.0:
+                self.reached_angle_goal = True
+                twist_msg.linear.x = 0.0
+                twist_msg.angular.z = 0.0
+                self.publisher_.publish(twist_msg)
+
             if not self.reached_angle_goal:
                 turn_sign = np.sign([self.turn_angle])[0]
 
@@ -175,7 +182,8 @@ class MoveRobotToPoint(Node):
                     self.get_logger().error("GOAL ACHIEVED!!")
         
         else:
-            self.get_logger().info("["+str(self.x_pos)+","+str(self.y_pos)+","+str(self.yaw)+"]")
+            #self.get_logger().info("["+str(self.x_pos)+","+str(self.y_pos)+","+str(self.yaw)+"]")
+            pass
 
         
 

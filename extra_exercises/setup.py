@@ -22,7 +22,9 @@ setup(
         'console_scripts': [
             'simple_laser_processor = extra_exercises.simple_laser_processor:main',
             'simple_marker_publisher = extra_exercises.simple_marker_publisher:main',
-            'move_robot_to_point = extra_exercises.move_robot_to_point:main'
+            'move_robot_to_point = extra_exercises.move_robot_to_point:main',
+            'move_robot_to_point_multithreading = extra_exercises.move_robot_to_point_multithreading:main',            
+            'search_circles_and_go = extra_exercises.search_circles_and_go:main'
         ],
     },
 )
