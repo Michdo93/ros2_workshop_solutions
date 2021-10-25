@@ -72,6 +72,7 @@ class CircleMarkerPublisher(Node):
         cicle_x = msg.x
         cicle_y = msg.y
         radius = msg.z
+        self.get_logger().info("Publishing: "+str(radius))
         self.update_marker_values(cicle_x, cicle_y, radius)
     
     def update_marker_values(self, in_x, in_y, radius):
@@ -89,6 +90,8 @@ class CircleMarkerPublisher(Node):
         self.marker_object.scale.x = 1.0 * (2.0* radius)
         self.marker_object.scale.y = 1.0 * (2.0* radius)
         self.marker_object.scale.z = 1.0 * (2.0* radius)
+
+        self.get_logger().info("SCALE: "+str(self.marker_object.scale))
 
         self.get_logger().warning('UPDATED Markers: "%s"' % self.marker_object)
     
