@@ -11,13 +11,13 @@ class Test(Node):
     def __init__(self):
         super().__init__('test')
 
-        self.publisher_ = self.create_publisher(Twist, '/cmd_vel', 10)
+        self.publisher_ = self.create_publisher(Twist, '/robot/cmd_vel', 10)
         self.cmd = Twist()
         self.turn()
 
     def turn(self):
         self.get_logger().info("TURNING....")
-        self.cmd.linear.x = 0.5
+        self.cmd.linear.x = 0.0
         self.cmd.angular.z = 0.5
         self.publisher_.publish(self.cmd)  
     

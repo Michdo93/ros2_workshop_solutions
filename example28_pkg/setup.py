@@ -23,7 +23,9 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
-            'onshutdowndemo = example28_pkg.onshutdowndemo:main'
+            'onshutdowndemo = example28_pkg.onshutdowndemo:main',
+            'simple_pub_sub = example28_pkg.simple_pub_sub:main'
+            
         ],
     },
 )
