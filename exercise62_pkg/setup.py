@@ -5,7 +5,7 @@ from glob import glob
 package_name = 'exercise62_pkg'
 
 setup(
-    name='services_pkg',
+    name=package_name,
     version='0.0.0',
     packages=[package_name],
     data_files=[
