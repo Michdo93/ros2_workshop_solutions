@@ -73,7 +73,7 @@ class MoveServiceServer(Node):
         # return the response parameters
         return response
     
-    def wait_for_sec(self, wait_sec, delta=0.1):
+    def wait_for_sec(self, wait_sec, delta=1.0):
         i = 0
         while i < wait_sec :
              self.get_logger().info("..."+str(i)+"[MoveServiceServer]")
@@ -114,7 +114,8 @@ class CalculationsServiceServer(Node):
     def get_lase_front(self,msg):
         # Save the frontal laser scan info at 0°
         self.laser_forward = msg.ranges[359]
-        self.get_logger().warning("Laser Forwards NOW Calback="+str(self.laser_forward))
+        #self.get_logger().warning("Laser Forwards NOW Calback="+str(self.laser_forward))
+        #self.get_logger().warning(str(self.laser_forward))
 
 
     def Calculate_callback(self, request, response):
@@ -149,7 +150,7 @@ class CalculationsServiceServer(Node):
         # return the response parameters
         return response
     
-    def wait_for_sec(self, wait_sec, delta=0.1):
+    def wait_for_sec(self, wait_sec, delta=1.0):
         i = 0
         while i < wait_sec :
              self.get_logger().info("..."+str(i)+"[CalculationsServiceServer]")
@@ -163,7 +164,7 @@ def main(args=None):
     start_stop_service_node = MoveServiceServer(cmd_vel_topic="/cmd_vel", timer_period = 1.0)
     calculations_service_node = CalculationsServiceServer()
 
-    executor = MultiThreadedExecutor(num_threads=3)
+    executor = MultiThreadedExecutor(num_threads=4)
     executor.add_node(start_stop_service_node)
     executor.add_node(calculations_service_node)
         
