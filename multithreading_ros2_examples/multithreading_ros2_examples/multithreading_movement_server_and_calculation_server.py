@@ -12,6 +12,9 @@ import math
 from rclpy.callback_groups import ReentrantCallbackGroup, MutuallyExclusiveCallbackGroup
 from rclpy.executors import MultiThreadedExecutor, SingleThreadedExecutor
 
+from sensor_msgs.msg import LaserScan
+from rclpy.qos import ReliabilityPolicy, QoSProfile
+
 class MoveServiceServer(Node):
 
     def __init__(self, cmd_vel_topic="/cmd_vel", timer_period = 0.5):
@@ -56,14 +59,17 @@ class MoveServiceServer(Node):
 
         if request.data == False:
 
-            self.cmd.linear.x = 1.0
-            self.cmd.angular.z =0.0
+            self.cmd.linear.x = 0.0
+            self.cmd.angular.z =0.3
             
             response.success = True
             response.message = 'GOING FORWARD'
 
         self.wait_for_sec(15.0)
         self.get_logger().warning("Processing Service Server Message...DONE")
+        # We reset to stop once finished
+        self.cmd.linear.x = 0.0
+        self.cmd.angular.z =0.0
         # return the response parameters
         return response
     
@@ -86,6 +92,9 @@ class MoveServiceServer(Node):
 class CalculationsServiceServer(Node):
 
     def __init__(self, cmd_vel_topic="/cmd_vel"):
+
+        self.group3 = MutuallyExclusiveCallbackGroup()
+        self.group4 = MutuallyExclusiveCallbackGroup()
         # Here we have the class constructor
         self._cmd_vel_topic = cmd_vel_topic
         self.cmd = Twist()
@@ -93,35 +102,49 @@ class CalculationsServiceServer(Node):
         super().__init__('service_calculations')
         # create the service server object
         # defines the type, name and callback function
-        self.srv = self.create_service(SetBool, '/calculations', self.Calculate_callback)
+        self.srv = self.create_service(SetBool, '/calculations', self.Calculate_callback, callback_group=self.group3)
 
         self.publisher_ = self.create_publisher(Twist, self._cmd_vel_topic, 10)
-        
+
+        # create the subscriber object
+        self.laser_forward = 0
+        self.subscriber = self.create_subscription(LaserScan, '/scan', self.get_lase_front, QoSProfile(depth=10, reliability=ReliabilityPolicy.BEST_EFFORT), callback_group=self.group4)
+
+
+    def get_lase_front(self,msg):
+        # Save the frontal laser scan info at 0°
+        self.laser_forward = msg.ranges[359]
+        self.get_logger().warning("Laser Forwards NOW Calback="+str(self.laser_forward))
+
 
     def Calculate_callback(self, request, response):
         self.get_logger().warning("Processing CalculationsServiceServer Message...")
-        # Publish the message to the topic
-        # As you see the name of the request parameter is data so let's do it
-        if request.data == True:
-            
-            calculation = str(random.random())
-            response.success = False
-            self.cmd.linear.x = 0.0
-            self.cmd.angular.z =0.3
-
-        if request.data == False:
-
-            calculation = str(math.pi)
-            response.success = False
-            self.cmd.linear.x = 0.0
-            self.cmd.angular.z =0.0
-
-        # We need another response but this time SetBool let us put an String
-        response.message = calculation
-
+        old_dist = self.laser_forward
         self.wait_for_sec(5.0)
-        self.get_logger().warning("Processing CalculationsServiceServer Message...DONE..STOPPING ROBOT")
+        new_dist = self.laser_forward
+        self.get_logger().warning("Processing CalculationsServiceServer Message...DONE..")
+
+        self.get_logger().warning("Front Laser Value 5 second in the past="+str(old_dist))
+        self.get_logger().warning("Front Laser Value now="+str(new_dist))
+
+        delta_dist = new_dist - old_dist
         
+        result_msg = ""
+
+        if delta_dist > 0.0:
+            result_msg = "Move forwards! delta > 0 "
+            self.get_logger().warning(result_msg)
+            self.cmd.linear.x = 0.2
+            self.cmd.angular.z =0.0
+        else:
+            result_msg = "Move back! delta <= 0 "
+            self.get_logger().warning(result_msg)
+            self.cmd.linear.x = -0.2
+            self.cmd.angular.z =0.0
+        
+        # We need another response but this time SetBool let us put an String
+        response.message = result_msg
+
         self.publisher_.publish(self.cmd)
         # return the response parameters
         return response
