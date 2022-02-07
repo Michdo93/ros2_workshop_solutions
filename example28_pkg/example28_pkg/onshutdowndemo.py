@@ -11,7 +11,7 @@ class Test(Node):
     def __init__(self):
         super().__init__('test')
 
-        self.publisher_ = self.create_publisher(Twist, '/robot/cmd_vel', 10)
+        self.publisher_ = self.create_publisher(Twist, '/cmd_vel', 10)
         self.cmd = Twist()
         self.turn()
 
