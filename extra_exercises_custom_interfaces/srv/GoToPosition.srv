@@ -1,4 +1,0 @@
-geometry_msgs/Point go_point   # X Y and Z point to go to
----
-float64 turn_angle          # Angel to turn
-float64 move_distance       # Distance to move
