@@ -1,44 +1,59 @@
+#!/usr/bin/env python3
+#!/usr/bin/env python3
 import rclpy
-from rclpy.node import Node
-import time
-
 from std_msgs.msg import String
 from geometry_msgs.msg import Twist
 
 
-class Test(Node):
+class Test():
 
-    def __init__(self):
-        super().__init__('test')
+    def __init__(self, node):
 
-        self.publisher_ = self.create_publisher(Twist, '/cmd_vel', 10)
+        self._node = node
+
+        self.publisher_ = self._node.create_publisher(Twist, '/cmd_vel', 10)
         self.cmd = Twist()
         self.turn()
 
     def turn(self):
-        self.get_logger().info("TURNING....")
+        self._node.get_logger().info("TURNING....")
         self.cmd.linear.x = 0.0
         self.cmd.angular.z = 0.5
-        self.publisher_.publish(self.cmd)  
-    
+        self.publisher_.publish(self.cmd)
+
     def stop(self):
-        self.get_logger().info("STOPPING....")
+        # self._node.get_logger().info("STOPPING....")
         self.cmd.linear.x = 0.0
         self.cmd.angular.z = 0.0
         self.publisher_.publish(self.cmd)
-        self.get_logger().info("STOPPED")
+        # self._node.get_logger().info("STOPPED")
 
-    def __del__(self):
+    def on_shutdown_method(self):
+        print("on shutdown method called")
         self.stop()
 
+
+class TestShutdown():
+    def on_shutdown_method(self):
+        print("on shutdown method called")
+
+
 def main(args=None):
+
     rclpy.init(args=args)
 
-    node_test = Test()
-    rclpy.spin(node_test)
+    ros_node = rclpy.create_node('test_node')
 
-    node_test.destroy_node()
-    rclpy.shutdown()
+    test_class = Test(ros_node)
+    rclpy.get_default_context().on_shutdown(test_class.on_shutdown_method)
+
+    try:
+        rclpy.spin(ros_node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        rclpy.try_shutdown()
+
 
 if __name__ == '__main__':
     main()
