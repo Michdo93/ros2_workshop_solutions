@@ -25,6 +25,8 @@ setup(
     entry_points={
         'console_scripts': [
             'move_robot_exe = launch_tests_pkg.move_robot:main',
+            'move_robot_with_arguments_exe = launch_tests_pkg.move_robot_with_arguments:main',
+
         ],
     },
 )
