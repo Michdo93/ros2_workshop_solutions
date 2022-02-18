@@ -13,7 +13,7 @@
 
   <group>
     <push-ros-namespace namespace="$(var custom_namespace)"/>
-    <include file="$(find-pkg-share launch_tests_pkg)/launch/move_with_arguments.launch.py">
+    <include file="$(find-pkg-share launch_tests_pkg)/launch/move_with_arguments.launch.xml">
         <arg name="turning_speed" value="$(var turning_speed)"/>
         <arg name="forwards_speed" value="$(var forwards_speed)"/>
     </include>
