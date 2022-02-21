@@ -24,6 +24,7 @@ setup(
     entry_points={
         'console_scripts': [
             'onshutdowndemo = example28_pkg.onshutdowndemo:main',
+            'onshutdowndemo_working = example28_pkg.onshutdowndemo_original:main',
             'simple_pub_sub = example28_pkg.simple_pub_sub:main'
             
         ],
