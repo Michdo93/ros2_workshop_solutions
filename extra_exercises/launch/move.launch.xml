@@ -1,0 +1,18 @@
+<launch>
+
+    <!-- ros2 service call /search_and_go_to_closest_circle std_srvs/srv/Empty -->
+    <!-- ros2 service call /reset_world std_srvs/srv/Empty \"{}\" -->
+
+    <node   pkg="extra_exercises" 
+            exec="search_circles_and_go" 
+            name="search_circles_and_go_node">
+    </node>
+
+    <node   pkg="extra_exercises" 
+            exec="move_robot_to_point_multithreading" 
+            name="move_robot_to_point_multithreading_node">
+    </node>
+
+    
+
+</launch>

@@ -1,0 +1,18 @@
+<launch>
+
+    <!-- ros2 service call /search_and_go_to_closest_circle std_srvs/srv/Empty -->
+    <!-- ros2 service call /reset_world std_srvs/srv/Empty \"{}\" -->
+
+    <node   pkg="extra_exercises" 
+            exec="closest_circle_laser_processor" 
+            name="closest_circle_laser_processor_node">
+    </node>
+
+    <node   pkg="extra_exercises" 
+            exec="simple_marker_publisher" 
+            name="simple_marker_publisher_node">
+    </node>
+    
+    
+
+</launch>
